@@ -4,7 +4,15 @@
  */
 const DEFAULT_MODEL = "openai/gpt-oss-120b";
 
-export async function complete(system: string, user: string, retried = false): Promise<string> {
+/** Running totals across calls, from Groq's `usage` (total_time is Groq-side seconds). */
+export type Usage = { tokens: number; seconds: number };
+
+export async function complete(
+  system: string,
+  user: string,
+  usage?: Usage,
+  retried = false,
+): Promise<string> {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) throw new Error("GROQ_API_KEY not set");
 
@@ -28,10 +36,14 @@ export async function complete(system: string, user: string, retried = false): P
   if (res.status === 429 && !retried && wait > 0 && wait <= 60) {
     console.warn(`Groq rate limited; retrying in ${wait}s`);
     await new Promise((r) => setTimeout(r, wait * 1000));
-    return complete(system, user, true);
+    return complete(system, user, usage, true);
   }
   if (!res.ok) throw new Error(`Groq: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
   const data: any = await res.json();
+  if (usage) {
+    usage.tokens += data.usage?.total_tokens ?? 0;
+    usage.seconds += data.usage?.total_time ?? 0;
+  }
   const text: string | undefined = data.choices?.[0]?.message?.content;
   if (!text?.trim()) throw new Error("Groq returned an empty response");
   return text;

@@ -1,11 +1,11 @@
 import type { Recap } from "../collect.ts";
-import { etDateKey, formatDateKey, formatTimeEt } from "../util/dates.ts";
+import { etDateKey, formatDateKey } from "../util/dates.ts";
 import { Briefing } from "./Briefing.tsx";
 import { DayPicker, type DayLink } from "./DayPicker.tsx";
 import { FantasySection } from "./FantasySection.tsx";
 import { GameCard } from "./GameCard.tsx";
-import { StandingsSection } from "./StandingsSection.tsx";
 import { Warning } from "./Notice.tsx";
+import { StandingsSection } from "./StandingsSection.tsx";
 import { VideoCard } from "./VideoCard.tsx";
 
 type Props = { recap: Recap; days: DayLink[] };

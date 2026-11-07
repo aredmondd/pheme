@@ -4,7 +4,7 @@
  * that isn't in the input, it's dropped (the model got a stat wrong).
  */
 import { formatDateKey } from "./util/dates.ts";
-import { complete } from "./llm/groq.ts";
+import { complete, type Usage } from "./llm/groq.ts";
 import type { Game } from "./sources/espn.ts";
 import type { GameRecap } from "./sources/espnRecap.ts";
 import type { FantasyRecap } from "./collect.ts";
@@ -165,18 +165,20 @@ export function fantasyPrompt(f: FantasyRecap): string {
   return out.join("\n");
 }
 
-export const summarizeNba = (prompt: string) => summarize(NBA_SYSTEM, prompt);
+export const summarizeNba = (prompt: string, usage?: Usage) =>
+  summarize(NBA_SYSTEM, prompt, usage);
 /** Fantasy bullets say "you"; ground those numbers against the manager's team name. */
-export const summarizeFantasy = (prompt: string, myTeamName: string) =>
-  summarize(FANTASY_SYSTEM, prompt, (b) => b.replace(/\byou(?:'re|r)?\b/gi, myTeamName));
+export const summarizeFantasy = (prompt: string, myTeamName: string, usage?: Usage) =>
+  summarize(FANTASY_SYSTEM, prompt, usage, (b) => b.replace(/\byou(?:'re|r)?\b/gi, myTeamName));
 
 async function summarize(
   system: string,
   user: string,
+  usage?: Usage,
   /** Rewrites a bullet before the grounding check only (e.g. "you" → a team name). */
   forGrounding: (bullet: string) => string = (b) => b,
 ): Promise<string[]> {
-  const raw = await complete(system, user);
+  const raw = await complete(system, user, usage);
   const bullets = parseBullets(raw);
   const kept = bullets.filter((b) => {
     if (numbersAreGrounded(forGrounding(b), user)) return true;

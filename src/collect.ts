@@ -15,6 +15,7 @@ import { findHighlight, type HighlightLink } from "./highlights.ts";
 import { fetchScoreboard, type Game } from "./sources/espn.ts";
 import { fetchGameRecap, type GameRecap } from "./sources/espnRecap.ts";
 import { fetchStandings, type Standings } from "./sources/espnStandings.ts";
+import type { Usage } from "./llm/groq.ts";
 import { fantasyPrompt, nbaPrompt, summarizeFantasy, summarizeNba } from "./summaries.ts";
 import { fetchLongFormUploads, fetchPlaylistVideos, type Video } from "./sources/youtube.ts";
 import { timed } from "./util/timing.ts";
@@ -44,6 +45,8 @@ export type Recap = {
     fantasy: Section<string[]> | null;
     /** Only on days saved before news was folded into `nba`. */
     news?: Section<string[]> | null;
+    /** Groq tokens and generation time summed over the summary calls. Missing on older days. */
+    usage?: Usage;
   };
 };
 
@@ -105,6 +108,7 @@ export async function collect(now: Date, windowStart: Date): Promise<Recap> {
     .filter((c) => c.channel.news && c.videos.ok)
     .flatMap((c) => (c.videos.ok ? c.videos.data : []));
 
+  const usage: Usage = { tokens: 0, seconds: 0 };
   const [nbaBriefing, fantasyBriefing] = await timed("summary phase (parallel)", () =>
     Promise.all([
       finished.length || newsVideos.length
@@ -122,13 +126,13 @@ export async function collect(now: Date, windowStart: Date): Promise<Recap> {
               ),
             );
             return timed("briefing: NBA Groq", () =>
-              summarizeNba(nbaPrompt(gamesDateKey, finished, recaps, newsVideos)),
+              summarizeNba(nbaPrompt(gamesDateKey, finished, recaps, newsVideos), usage),
             );
           })
         : null,
       fantasy.ok
         ? section("briefing: fantasy Groq", () =>
-            summarizeFantasy(fantasyPrompt(fantasy.data), fantasy.data.me.name),
+            summarizeFantasy(fantasyPrompt(fantasy.data), fantasy.data.me.name, usage),
           )
         : null,
     ]),
@@ -142,7 +146,11 @@ export async function collect(now: Date, windowStart: Date): Promise<Recap> {
     games,
     fantasy,
     standings,
-    briefing: { nba: nbaBriefing, fantasy: fantasyBriefing },
+    briefing: {
+      nba: nbaBriefing,
+      fantasy: fantasyBriefing,
+      ...(usage.tokens ? { usage } : {}),
+    },
   };
 }
 

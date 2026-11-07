@@ -3,6 +3,7 @@ import { Warning } from "./Notice.tsx";
 
 export function Briefing({ briefing }: { briefing: Recap["briefing"] }) {
   if (!briefing.nba && !briefing.fantasy && !briefing.news) return null;
+  const { usage } = briefing;
   return (
     <>
       <h2 class="bg-blue p-2 text-center font-mono text-2xl text-black">SUMMARY</h2>
@@ -12,6 +13,13 @@ export function Briefing({ briefing }: { briefing: Recap["briefing"] }) {
           {briefing.news && <Group title="LEAGUE" summary={briefing.news} />}
           {briefing.fantasy && <Group title="FANTASY" summary={briefing.fantasy} />}
         </div>
+        {usage && (
+          <p class="mt-6 font-mono text-xs text-black">
+            [STATS] <br class="sm:hidden" />
+            generated in {usage.seconds.toFixed(2)} sec / used {(usage.tokens / 1000).toFixed(1)}k
+            tokens
+          </p>
+        )}
       </section>
     </>
   );
