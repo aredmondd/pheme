@@ -23,19 +23,20 @@ export function Page({ recap, days }: Props) {
         <title>{`NBA Catchup · ${formatDateKey(todayKey, { month: "short", day: "numeric" })}`}</title>
         <link rel="stylesheet" href="/styles.css" />
       </head>
-      <body class="min-h-screen bg-silver font-normal selection:bg-red/33 selection:text-red">
-        <main class="mx-auto max-w-3xl px-4 pt-8 pb-16">
-          <header class="mb-8">
+      <body class="flex min-h-screen flex-col items-center bg-silver font-normal selection:bg-red/33 selection:text-red">
+        <main class="mx-4 max-w-3xl">
+          <header class="my-8">
             <h1 class="font-display text-6xl font-bold tracking-tight text-green">
               {formatDateKey(todayKey, { weekday: "long", month: "long", day: "numeric" })}
             </h1>
-            <p class="text-xs text-black opacity-50">Generated {formatTimeEt(recap.generatedAt)}</p>
           </header>
 
           <Briefing briefing={recap.briefing} />
 
+          <div class="marginBlock"></div>
+
           <h2 class="bg-green p-2 text-center font-mono text-2xl text-black">VIDEOS</h2>
-          <div class="mb-8 flex flex-col border-4 border-green">
+          <div class="flex flex-col border-4 border-green">
             {[...recap.channels]
               .sort(
                 (a, b) =>
@@ -53,8 +54,10 @@ export function Page({ recap, days }: Props) {
               )}
           </div>
 
+          <div class="marginBlock"></div>
+
           <h2 class="bg-red p-2 text-center font-mono text-2xl text-black">FANTASY</h2>
-          <div class="mb-8 border-4 border-red">
+          <div class="border-4 border-red">
             {recap.fantasy.ok ? (
               <FantasySection f={recap.fantasy.data} />
             ) : (
@@ -62,8 +65,10 @@ export function Page({ recap, days }: Props) {
             )}
           </div>
 
+          <div class="marginBlock"></div>
+
           <h2 class="bg-blue p-2 text-center font-mono text-2xl text-black">SCOREBOARD</h2>
-          <div class="mb-8 border-4 border-blue sm:p-2">
+          <div class="border-4 border-blue sm:p-2">
             {!games.ok ? (
               <Warning>{games.error}</Warning>
             ) : games.data.length === 0 ? (
@@ -76,6 +81,8 @@ export function Page({ recap, days }: Props) {
               </div>
             )}
           </div>
+
+          <div class="marginBlock"></div>
 
           {recap.standings && (
             <>
@@ -90,9 +97,9 @@ export function Page({ recap, days }: Props) {
 
           <DayPicker days={days} current={todayKey} />
 
-          <p class="mt-12 text-center font-display text-5xl text-green">aiden redmond</p>
-          <img src="/images/hello.png" alt="Hello my name is sticker" class="mx-auto mt-4 w-48" />
-          <p class="text-center font-display text-5xl text-green">made this website</p>
+          <img src="/images/hello.png" alt="Hello my name is sticker" class="mx-auto mt-24 w-48" />
+          <p class="text-center font-display text-5xl text-green">aiden redmond</p>
+          <p class="mb-8 text-center font-display text-5xl text-green">made this website</p>
         </main>
       </body>
     </html>

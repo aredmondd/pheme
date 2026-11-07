@@ -42,9 +42,32 @@
   }
 }
 
-/** a failed bg grid
+.marginBlock {
+  --pattern-fg: rgb(0 0 0 / 0.1);
+  display: flex;
+  padding: 32px; /** the same as p-8 in tailwind*/
+  background-image: repeating-linear-gradient(
+    315deg,
+    var(--pattern-fg) 0,
+    var(--pattern-fg) 1px,
+    transparent 0,
+    transparent 50%
+  );
+  background-size: 10px 10px;
+  border: 2px solid rgb (0 0 0 / 0.1);
+}
+
+@media (min-width: 48rem) {
+  .marginBlock {
+    display: block;
+  }
+}
+
+/**
 body {
-  background-image: linear-gradient(rgba(0, 0, 0, .02) .1em, transparent .1em), linear-gradient(90deg, rgba(0, 0, 0, .02) .1em, transparent .1em);
-  background-size: 2em 2em;
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.03) 0.1em, transparent 0.1em),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 0.1em, transparent 0.1em);
+  background-size: 20px 20px;
 }
 */

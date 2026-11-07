@@ -6,7 +6,7 @@ export function Briefing({ briefing }: { briefing: Recap["briefing"] }) {
   return (
     <>
       <h2 class="bg-blue p-2 text-center font-mono text-2xl text-black">SUMMARY</h2>
-      <section class="mb-10 border-4 border-blue p-4">
+      <section class="border-4 border-blue p-4">
         <div class="flex flex-col gap-8">
           {briefing.nba && <Group title="LAST NIGHT" summary={briefing.nba} />}
           {briefing.news && <Group title="LEAGUE" summary={briefing.news} />}
