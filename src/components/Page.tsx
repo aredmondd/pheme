@@ -20,6 +20,7 @@ export function Page({ recap, days }: Props) {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
+        <meta name="recap-date" content={todayKey} />
         <title>{`NBA Catchup · ${formatDateKey(todayKey, { month: "short", day: "numeric" })}`}</title>
         <link rel="stylesheet" href="/styles.css" />
       </head>

@@ -5,7 +5,9 @@
  *   tsx src/build.tsx --save-state  the daily run: also records this run as the new window start
  *   --notify                        send the ntfy push (needs NTFY_TOPIC + SITE_URL)
  */
-import { cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+
+import { randomUUID } from "node:crypto";
 
 // Load .env if present (systemd also passes it via EnvironmentFile; real env vars win).
 try {
@@ -91,11 +93,50 @@ console.log(
   }`,
 );
 
+let notification: "sent" | "skipped" | "failed" = "skipped";
 if (notify) {
   // A failed push shouldn't fail the run — the page is already written.
-  await timed("ntfy push", () => sendNotification(recap)).catch((err) =>
-    console.error(`Notification failed: ${err.message}`),
-  );
+  notification = await timed("ntfy push", () => sendNotification(recap)).catch((err) => {
+    console.error(`Notification failed: ${err.message}`);
+    return "failed" as const;
+  });
+}
+
+if (saveState) {
+  const id = randomUUID();
+  const path = join(DATA_DIR, "run-status.json");
+  const temporary = join(DATA_DIR, `run-status.${id}.tmp`);
+  const sourceErrors = [
+    ...recap.channels
+      .filter(({ videos }) => !videos.ok)
+      .map(({ channel }) => `Video feed: ${channel.name}`),
+    ...(
+      [
+        ["Scores", recap.games],
+        ["Fantasy", recap.fantasy],
+        ["Standings", recap.standings],
+        ["NBA briefing", recap.briefing.nba],
+        ["Fantasy briefing", recap.briefing.fantasy],
+      ] as const
+    ).flatMap(([label, section]) => (section && !section.ok ? [label] : [])),
+  ];
+  try {
+    await writeFile(
+      temporary,
+      JSON.stringify({
+        id,
+        finishedAt: new Date().toISOString(),
+        publishedDate: todayKey,
+        sourceErrors,
+        notification,
+      }),
+    );
+    await rename(temporary, path);
+  } catch (err) {
+    console.error("Could not write the health report:", err);
+  } finally {
+    await rm(temporary, { force: true }).catch(() => {});
+  }
 }
 
 logTotal("build total");

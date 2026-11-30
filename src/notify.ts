@@ -6,12 +6,12 @@ import { etDateKey, formatDateKey } from "./util/dates.ts";
  * Env: NTFY_TOPIC (required), SITE_URL (optional: no tap-to-open without it), NTFY_SERVER (default https://ntfy.sh).
  * Deliberately spoiler-free: counts only, no NBA scores.
  */
-export async function sendNotification(recap: Recap): Promise<void> {
+export async function sendNotification(recap: Recap): Promise<"sent" | "skipped"> {
   const topic = process.env.NTFY_TOPIC;
   const siteUrl = process.env.SITE_URL;
   if (!topic) {
     console.warn("Skipping notification: NTFY_TOPIC not set.");
-    return;
+    return "skipped";
   }
 
   const day = formatDateKey(etDateKey(recap.generatedAt), {
@@ -32,6 +32,7 @@ export async function sendNotification(recap: Recap): Promise<void> {
   });
   if (!res.ok) throw new Error(`ntfy: HTTP ${res.status} ${await res.text()}`);
   console.log("Notification sent.");
+  return "sent";
 }
 
 function summaryLine(recap: Recap): string {
