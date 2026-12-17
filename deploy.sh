@@ -23,11 +23,13 @@ fi
 
 echo "==> Copying source to $host:$dir/src/ ($commit)"
 ssh "$host" "install -d $dir/src"
-rsync -a --delete \
+# -rlptD is -a without owner and group: files on olympus belong to root, not the Mac's user.
+# (macOS ships openrsync, which has no --chown.)
+rsync -rlptD --delete \
   --exclude .git --exclude node_modules --exclude out --exclude data --exclude www \
   --exclude .env --exclude .DS_Store \
   ./ "$host:$dir/src/"
-rsync -a deploy/compose.yaml "$host:$dir/compose.yaml"
+rsync -rlptD deploy/compose.yaml "$host:$dir/compose.yaml"
 
 echo "==> Building the image on olympus"
 ssh "$host" bash -s -- "$commit" "${1:-}" <<'REMOTE'
