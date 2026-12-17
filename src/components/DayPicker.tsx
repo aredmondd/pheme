@@ -1,6 +1,7 @@
+import { BASE_PATH } from "../config.ts";
 import { formatDateKey } from "../util/dates.ts";
 
-/** One entry in /days.json — also what the picker renders at build time. */
+/** One entry in days.json — also what the picker renders at build time. */
 export type DayLink = { key: string; href: string; label: string };
 
 /** Day keys (any order, dupes ok) → links, newest first. */
@@ -10,19 +11,19 @@ export function dayLinks(keys: string[]): DayLink[] {
     .reverse()
     .map((key) => ({
       key,
-      href: `/${key}/`,
+      href: `${BASE_PATH}${key}/`,
       label: formatDateKey(key, { weekday: "short", month: "short", day: "numeric" }),
     }));
 }
 
 /**
  * Pages are frozen snapshots, so the list rendered here goes stale. On load, the script swaps in
- * the current list from /days.json so an old page can still reach newer days.
+ * the current list from days.json so an old page can still reach newer days.
  */
 const script = `(() => {
   const s = document.getElementById("day-picker");
   s.addEventListener("change", () => { location.href = s.value; });
-  fetch("/days.json", { cache: "no-cache" })
+  fetch(${JSON.stringify(`${BASE_PATH}days.json`)}, { cache: "no-cache" })
     .then((r) => r.json())
     .then((days) => s.replaceChildren(
       ...days.map((d) => new Option(d.label, d.href, false, d.key === s.dataset.current)),

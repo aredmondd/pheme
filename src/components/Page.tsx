@@ -1,4 +1,5 @@
 import type { Recap } from "../collect.ts";
+import { BASE_PATH } from "../config.ts";
 import { etDateKey, formatDateKey } from "../util/dates.ts";
 import { Briefing } from "./Briefing.tsx";
 import { DayPicker, type DayLink } from "./DayPicker.tsx";
@@ -22,7 +23,7 @@ export function Page({ recap, days }: Props) {
         <meta name="color-scheme" content="light dark" />
         <meta name="recap-date" content={todayKey} />
         <title>{`NBA Catchup · ${formatDateKey(todayKey, { month: "short", day: "numeric" })}`}</title>
-        <link rel="stylesheet" href="/styles.css" />
+        <link rel="stylesheet" href={`${BASE_PATH}styles.css`} />
       </head>
       <body class="flex min-h-screen flex-col items-center bg-silver font-normal selection:bg-red/33 selection:text-red">
         <main class="mx-4 max-w-3xl">
@@ -98,7 +99,7 @@ export function Page({ recap, days }: Props) {
 
           <DayPicker days={days} current={todayKey} />
 
-          <img src="/images/hello.png" alt="Hello my name is sticker" class="mx-auto mt-24 w-48" />
+          <img src={`${BASE_PATH}images/hello.png`} alt="Hello my name is sticker" class="mx-auto mt-24 w-48" />
           <p class="text-center font-display text-5xl text-green">aiden redmond</p>
           <p class="mb-8 text-center font-display text-5xl text-green">made this website</p>
         </main>

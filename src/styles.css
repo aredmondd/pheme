@@ -3,7 +3,7 @@
 
 @font-face {
   font-family: "Inter";
-  src: url("/fonts/InterVariable.woff2") format("woff2");
+  src: url("fonts/InterVariable.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -11,7 +11,7 @@
 
 @font-face {
   font-family: "Redaction35";
-  src: url("/fonts/Redaction35-Regular.ttf") format("truetype");
+  src: url("fonts/Redaction35-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -19,7 +19,7 @@
 
 @font-face {
   font-family: "JetBrains Mono";
-  src: url("/fonts/JetBrainsMono.ttf") format("truetype");
+  src: url("fonts/JetBrainsMono.ttf") format("truetype");
   font-weight: 100 800;
   font-style: normal;
   font-display: swap;

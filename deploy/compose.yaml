@@ -11,6 +11,8 @@ services:
         org.opencontainers.image.revision: ${GIT_COMMIT:-unknown}
     image: nba-catchup:latest
     env_file: .env # NTFY_TOPIC, SITE_URL, GROQ_API_KEY, YOUTUBE_API_KEY (chmod 600, never in git)
+    environment:
+      BASE_PATH: /nba/ # Caddy serves the site at /nba/ (homelab proxy/conf/Caddyfile); links in the pages start with it
     volumes:
       - ./data:/app/data # state.json, days/*.json, run-status.json, run-usage.json
       - ./www:/app/www # builds/<time>/ + current link; Caddy serves current

@@ -2,6 +2,11 @@ export const TIMEZONE = "America/New_York";
 
 /** Where the static site is written. Override with OUT_DIR. */
 export const OUT_DIR = process.env.OUT_DIR ?? "out";
+/**
+ * The URL path the site is served under, with slashes at both ends: "/" locally, "/nba/" on
+ * olympus (deploy/compose.yaml). Every link and asset URL in the pages starts with it.
+ */
+export const BASE_PATH = `/${(process.env.BASE_PATH ?? "").replace(/^\/+|\/+$/g, "")}/`.replace(/^\/\/$/, "/");
 /** Where run state (last run time) lives. Override with DATA_DIR. */
 export const DATA_DIR = process.env.DATA_DIR ?? "data";
 
