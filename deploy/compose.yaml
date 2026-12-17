@@ -12,7 +12,7 @@ services:
     image: nba-catchup:latest
     env_file: .env # NTFY_TOPIC, SITE_URL, GROQ_API_KEY, YOUTUBE_API_KEY (chmod 600, never in git)
     volumes:
-      - ./data:/app/data # state.json, days/*.json, run-status.json
+      - ./data:/app/data # state.json, days/*.json, run-status.json, run-usage.json
       - ./www:/app/www # builds/<time>/ + current link; Caddy serves current
-    cgroup_parent: nba-catchup.slice # per-app usage on ThinkPad Health (homelab D-009)
+    cgroup_parent: apps-nbacatchup.slice # per-app usage on ThinkPad Health (homelab D-009, D-015)
     mem_limit: 512m # a run peaks around 200 MB
