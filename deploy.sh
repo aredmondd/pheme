@@ -41,7 +41,7 @@ install -d -o 1000 -g 1000 data www # the container runs as uid 1000 (node)
 GIT_COMMIT="$1" docker compose build
 printf '%s %s\n' "$1" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > DEPLOYED
 
-if [[ "$2" == "--setup" ]]; then
+if [[ "${2:-}" == "--setup" ]]; then # ssh drops an empty argument, so $2 may be unset
   install -m 0644 src/deploy/nba-catchup.service src/deploy/nba-catchup.timer /etc/systemd/system/
   systemctl daemon-reload
   systemctl enable --now nba-catchup.timer
