@@ -1,18 +1,51 @@
 #!/usr/bin/env bash
-# Sync the code to the ThinkPad and install deps. Usage:
-#   THINKPAD=user@thinkpad ./deploy.sh          # sync + npm ci
-#   THINKPAD=user@thinkpad ./deploy.sh --setup  # first time: also install the timer + tailscale serve
+# Deploy NBA Catchup to olympus, where it runs in Docker. Run from the Mac:
+#   ./deploy.sh           copy the source and rebuild the image (the next run uses it)
+#   ./deploy.sh --setup   also install or refresh the systemd service and timer
+# Only deploys a commit that is already on origin/main (homelab D-012).
+# Before the first deploy, create /srv/nba-catchup/.env (chmod 600) from .env.example.
 set -euo pipefail
-: "${THINKPAD:?set THINKPAD=user@host (Tailscale hostname)}"
-REMOTE_DIR="${REMOTE_DIR:-pheme}"
 
-rsync -az --delete \
-  --exclude node_modules --exclude out --exclude data --exclude .git --exclude .env \
-  ./ "$THINKPAD:$REMOTE_DIR/"
+host="${HOST:-root@olympus}"
+dir=/srv/nba-catchup
+cd "$(dirname "$0")"
 
-ssh "$THINKPAD" "cd $REMOTE_DIR && npm ci --no-audit --no-fund"
-
-if [[ "${1:-}" == "--setup" ]]; then
-  ssh -t "$THINKPAD" "cd $REMOTE_DIR && bash deploy/setup-remote.sh"
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "Uncommitted or untracked changes. Commit and push (or stash) first." >&2
+  exit 1
 fi
-echo "Deployed to $THINKPAD:$REMOTE_DIR"
+git fetch -q origin main
+commit="$(git rev-parse HEAD)"
+if ! git merge-base --is-ancestor "$commit" origin/main; then
+  echo "HEAD ($commit) is not on origin/main. Push first." >&2
+  exit 1
+fi
+
+echo "==> Copying source to $host:$dir/src/ ($commit)"
+ssh "$host" "install -d $dir/src"
+rsync -a --delete \
+  --exclude .git --exclude node_modules --exclude out --exclude data --exclude www \
+  --exclude .env --exclude .DS_Store \
+  ./ "$host:$dir/src/"
+rsync -a deploy/compose.yaml "$host:$dir/compose.yaml"
+
+echo "==> Building the image on olympus"
+ssh "$host" bash -s -- "$commit" "${1:-}" <<'REMOTE'
+set -euo pipefail
+cd /srv/nba-catchup
+if [[ ! -f .env ]]; then
+  echo "Missing /srv/nba-catchup/.env. Create it from .env.example (chmod 600) first." >&2
+  exit 1
+fi
+install -d -o 1000 -g 1000 data www # the container runs as uid 1000 (node)
+GIT_COMMIT="$1" docker compose build
+printf '%s %s\n' "$1" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > DEPLOYED
+
+if [[ "$2" == "--setup" ]]; then
+  install -m 0644 src/deploy/nba-catchup.service src/deploy/nba-catchup.timer /etc/systemd/system/
+  systemctl daemon-reload
+  systemctl enable --now nba-catchup.timer
+  systemctl list-timers nba-catchup.timer --no-pager
+fi
+REMOTE
+echo "Deployed $commit"

@@ -2,11 +2,11 @@
   "name": "nba-catchup",
   "version": "1.0.0",
   "scripts": {
-    "build": "tsx src/build.tsx && tailwindcss -i src/styles.css -o out/styles.css --minify",
+    "build": "tsx src/build.tsx && tailwindcss -i src/styles.css -o ${OUT_DIR:-out}/styles.css --minify",
     "typecheck": "tsc",
     "dev": "tsx src/dev.ts",
     "preview": "npm run build && npx --yes serve out",
-    "daily": "tailwindcss -i src/styles.css -o out/styles.css --minify && tsx src/build.tsx --save-state --notify",
+    "daily": "tailwindcss -i src/styles.css -o ${OUT_DIR:-out}/styles.css --minify && tsx src/build.tsx --save-state --notify",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:youtube": "tsx src/checkYoutube.ts"

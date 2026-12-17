@@ -27,13 +27,23 @@ Styling: edit the TSX in `src/components/` or `src/styles.css` while `npm run de
 | `out/`            | Generated site: `index.html` = today, `YYYY-MM-DD/` = archive          |
 | `data/`           | `state.json` (last run) and raw per-day JSON                           |
 
-## Deploy (ThinkPad)
+## Deploy (olympus, Docker)
+
+Runs on olympus in Docker; the server-wide setup is documented in the `homelab` repo (`docs/architecture.md`, `decisions.md`).
 
 ```sh
-THINKPAD=user@thinkpad ./deploy.sh --setup   # first time: timer + tailscale serve
-THINKPAD=user@thinkpad ./deploy.sh           # later code updates
+./deploy.sh --setup   # first time, or after changing deploy/: also installs the systemd timer
+./deploy.sh           # later code updates: copies the source and rebuilds the image
 ```
 
-Before `--setup`, create `.env` on the ThinkPad from `.env.example` (ntfy topic, site URL, Groq + YouTube API keys).
+`deploy.sh` only deploys a commit that's committed and pushed to `origin/main`. Before the first deploy, create `/srv/nba-catchup/.env` on olympus from `.env.example` (chmod 600).
 
-Runs via a systemd timer at 06:00 America/New_York (`Persistent=true` catches up after downtime). Logs: `journalctl -u nba-catchup`. Served privately on the tailnet with `tailscale serve`.
+| File                         | What                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| `Dockerfile`                 | Node 22 image with the app and its dependencies                                     |
+| `docker/publish.sh`          | What a run does: copy the live build, run `npm run daily` into it, switch `current` |
+| `deploy/compose.yaml`        | Copied to `/srv/nba-catchup/`; mounts `data/` and `www/`                            |
+| `deploy/nba-catchup.service` | Runs `docker compose run --rm -T job`                                               |
+| `deploy/nba-catchup.timer`   | 06:00 America/New_York, `Persistent=true` catches up after downtime                 |
+
+On olympus: `/srv/nba-catchup/data/` holds state and per-day JSON, `/srv/nba-catchup/www/current` is the live site (served by Caddy), and `www/builds/` keeps the last 3 builds. Each run starts from a copy of the live build, so past days carry forward and a failed run leaves the site untouched. Roll back with `ln -sfn builds/<older> www/current.tmp && mv -T www/current.tmp www/current`. Logs: `journalctl -u nba-catchup`. `cat /srv/nba-catchup/DEPLOYED` shows the deployed commit.

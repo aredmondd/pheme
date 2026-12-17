@@ -1,11 +1,11 @@
 [Unit]
-Description=Build the NBA Catchup daily recap
+Description=Build the NBA Catchup daily recap (Docker)
 Wants=network-online.target
-After=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
 
 [Service]
 Type=oneshot
-User=__USER__
-WorkingDirectory=__DIR__
-EnvironmentFile=-__DIR__/.env
-ExecStart=/usr/bin/env npm run daily
+WorkingDirectory=/srv/nba-catchup
+# Output goes to the journal: journalctl -u nba-catchup
+ExecStart=/usr/bin/docker compose run --rm -T job

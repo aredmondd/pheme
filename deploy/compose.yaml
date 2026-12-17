@@ -1,0 +1,18 @@
+# NBA Catchup on olympus. deploy.sh copies this to /srv/nba-catchup/compose.yaml;
+# the source it builds from is rsynced to /srv/nba-catchup/src/.
+# The timer runs `docker compose run --rm -T job` (deploy/nba-catchup.service).
+name: nba-catchup
+
+services:
+  job:
+    build:
+      context: ./src
+      labels:
+        org.opencontainers.image.revision: ${GIT_COMMIT:-unknown}
+    image: nba-catchup:latest
+    env_file: .env # NTFY_TOPIC, SITE_URL, GROQ_API_KEY, YOUTUBE_API_KEY (chmod 600, never in git)
+    volumes:
+      - ./data:/app/data # state.json, days/*.json, run-status.json
+      - ./www:/app/www # builds/<time>/ + current link; Caddy serves current
+    cgroup_parent: nba-catchup.slice # per-app usage on ThinkPad Health (homelab D-009)
+    mem_limit: 512m # a run peaks around 200 MB
