@@ -4,7 +4,7 @@ A daily NBA recap page: everything I read/watch about last night in one place, r
 
 ## v1 (building now)
 
-- **Runs**: systemd timer on the Debian ThinkPad (always on), **6:00am ET** (`OnCalendar=... America/New_York`, catches up after downtime).
+- **Runs**: systemd timer on olympus, the Debian ThinkPad (always on), starting a Docker container at **6:00am ET** (`OnCalendar=... America/New_York`, catches up after downtime).
 - **Window**: everything published **since the last successful run** (not a strict rolling 24h).
 - **Videos** (full uploads only — via the YouTube Data API on `UULF` long-form playlists, which exclude Shorts):
   - Chaz NBA — https://www.youtube.com/@ChazNBA
@@ -14,10 +14,10 @@ A daily NBA recap page: everything I read/watch about last night in one place, r
 - **Off nights**: page still publishes — "No games last night" + any videos.
 - **Spoilers**: shown openly.
 - **Stack**: TypeScript (Node 22, `tsx`), TSX components rendered with `preact-render-to-string` to static HTML, Tailwind v4 CLI. No framework, no server.
-- **Hosting**: static files served via `tailscale serve` on the tailnet (private HTTPS). Phone needs Tailscale installed.
+- **Hosting**: static files served by Caddy at `/nba/` on olympus, behind `tailscale serve` on the tailnet (private HTTPS). Phone needs Tailscale installed. See the `homelab` repo.
 - **Archive**: `/` = today, `/YYYY-MM-DD/` = past days.
 - **Failures**: publish a partial page with a warning on the failed section.
-- **Deploy**: develop on Mac in this repo; `deploy.sh` rsyncs to the ThinkPad over Tailscale.
+- **Deploy**: develop on Mac in this repo; `deploy.sh` rsyncs the source to olympus over Tailscale and builds the Docker image there.
 
 ## v1.1 — fantasy + notifications (built)
 

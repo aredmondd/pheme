@@ -4,7 +4,7 @@ Brainstorm for what comes after v1.2. These are candidates to pick from, not com
 
 ## Where v1 stands
 
-One static page per day, built at 6am ET on the ThinkPad and served over Tailscale:
+One static page per day, built at 6am ET in a Docker container on olympus (the ThinkPad) and served over Tailscale:
 
 - AI summary (NBA highlights, "around the league" from Chaz titles, fantasy), via Groq with a number-checking guardrail
 - Chaz NBA + Chris PG-1 long-form uploads since the last run
